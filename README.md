@@ -1,24 +1,55 @@
-🩺💲 Individual Medical Costs(Streamlit App)
+﻿# Medical Insurance Cost Predictor
 
-Simple Streamlit app to predict individual medical insurance costs using a trained pipeline.
+This project predicts individual medical insurance charges from age, sex, BMI, number of children, smoking status, and region.
 
-## Requirements
+## Project workflow
 
-1. Make sure the trained pipeline file is available next to the app:
-   - pipeline.joblib
+- Exploratory data analysis is documented in `notebooks/regression_model.ipynb`.
+- The notebook compares Linear Regression, Lasso, Random Forest, and Gradient Boosting.
+- Models are evaluated with MAE, RMSE, test R2, and 5-fold cross-validated R2.
+- Optuna is used to tune Lasso, Random Forest, and Gradient Boosting.
+- MLflow tracks model parameters, metrics, and complete preprocessing pipelines.
+- The Streamlit app uses the saved Random Forest pipeline from `pipeline.joblib`.
 
-2. Install dependencies:
-   pip install -r requirements.txt
+## Local setup
 
-3. Run the app:
-   streamlit run app.py
+```bash
+python -m pip install -r requirements.txt
+streamlit run app.py
+```
 
-4. In the web UI enter:
-   - Age, Gender, BMI, Number of children, Smoker (yes/no), Region
+Open `http://localhost:8501` in a browser.
 
-The app computes additional features (age_cat, has_children, bmi_cat, smoker_bmi, sex_smoker) the same way as during training and returns the predicted charge.
+## MLflow
 
-## Notes
+Run the MLflow tracking cell in the notebook, then start the local UI from the project root:
 
-- The pipeline must include the preprocessing (ColumnTransformer / scaler / encoder) and the trained model.
-- If you changed feature engineering or column names during training, ensure the app matches those changes.
+```bash
+mlflow ui --port 5000
+```
+
+Open `http://127.0.0.1:5000` to compare the model runs in the `medical-insurance-cost` experiment.
+
+## Docker
+
+Build the image from the project root:
+
+```bash
+docker build -f .Dockerfile -t medical-insurance-cost .
+```
+
+Run the application:
+
+```bash
+docker run --rm -p 8501:8501 medical-insurance-cost
+```
+
+Open `http://localhost:8501`.
+
+## Files
+
+- `app.py` - Streamlit prediction interface.
+- `pipeline.joblib` - trained preprocessing and Random Forest pipeline.
+- `data/insurance.csv` - source dataset.
+- `notebooks/regression_model.ipynb` - analysis, training, evaluation, and MLflow tracking.
+- `.Dockerfile` - Docker image definition.

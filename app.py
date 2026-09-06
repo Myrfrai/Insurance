@@ -1,25 +1,41 @@
 import streamlit as st
 from joblib import load
 import pandas as pd
+from pathlib import Path
+
+
+st.set_page_config(
+    page_title="Medical Insurance Cost Predictor",
+    page_icon=":hospital:",
+    layout="centered"
+)
+
+PIPELINE_PATH = Path(__file__).with_name('pipeline.joblib')
 
 @st.cache_resource
 def load_pipeline():
-    pipeline = load('pipeline.joblib')
-    return pipeline
+    return load(PIPELINE_PATH)
 
 pipeline = load_pipeline()
 
-st.title("Predict Individual Medical Costs")
-st.write("""Enter the new patient's details to determine charge.""")
+st.title("Medical Insurance Cost Predictor")
+st.write("Enter patient details to estimate the individual insurance charge.")
 
-age = st.number_input("Age", min_value=0, max_value=120, value=30)
-gender = st.selectbox("Gender 🧔👩", ["male", "female"])
-bmi = st.number_input("BMI ⚖️", min_value=10.0, max_value=50.0, value=25.0)
-children = st.number_input("Number of Children 👶", min_value=0, max_value=10, value=0)
-smoker = st.selectbox("Smoker Status 🚬", ["yes", "no"])
-region = st.selectbox("Region 🏞️", ["northwest", "northeast", "southwest", "southeast"])
+with st.sidebar:
+    st.header("Model information")
+    st.caption("The application uses the trained Random Forest pipeline.")
+    st.metric("Test R2", "0.88")
+    st.metric("Test RMSE", "3,805")
+    st.caption("The model includes preprocessing and engineered features.")
 
-if st.button("Predict"):
+age = st.number_input("Age", min_value=18, max_value=100, value=30)
+gender = st.selectbox("Sex", ["male", "female"])
+bmi = st.number_input("BMI", min_value=10.0, max_value=50.0, value=25.0, step=0.1)
+children = st.number_input("Number of children", min_value=0, max_value=10, value=0)
+smoker = st.selectbox("Smoking status", ["yes", "no"])
+region = st.selectbox("Region", ["northwest", "northeast", "southwest", "southeast"])
+
+if st.button("Predict insurance cost", type="primary", use_container_width=True):
 
     input_df = pd.DataFrame([{
         'age': age,
@@ -47,5 +63,5 @@ if st.button("Predict"):
     input_df['sex_smoker'] = input_df['sex'] + '_' + input_df['smoker']
 
     pred = pipeline.predict(input_df)
-    st.success(f"Predicted charge: {pred[0]:.2f}")
+    st.success(f"Estimated insurance charge: ${pred[0]:,.2f}")
 
